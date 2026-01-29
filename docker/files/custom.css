@@ -1,0 +1,145 @@
+/* ============================================
+   HIDE ACTIVITY BAR ITEMS WE DON'T WANT
+   Keep: Explorer, Search, Source Control
+   Hide: Run/Debug, Extensions, Accounts, etc.
+   ============================================ */
+
+/* Hide Extensions icon in activity bar */
+.activitybar .action-item a[aria-label*="Extensions"],
+.activitybar .action-item a[href*="extensions"],
+.activitybar [id*="workbench.view.extensions"] {
+  display: none !important;
+}
+
+/* Hide Run and Debug icon */
+.activitybar .action-item a[aria-label*="Run and Debug"],
+.activitybar .action-item a[aria-label*="Debug"],
+.activitybar [id*="workbench.view.debug"] {
+  display: none !important;
+}
+
+/* Hide Testing icon */
+.activitybar .action-item a[aria-label*="Testing"],
+.activitybar [id*="workbench.view.testing"] {
+  display: none !important;
+}
+
+/* Hide Remote Explorer */
+.activitybar .action-item a[aria-label*="Remote Explorer"],
+.activitybar [id*="workbench.view.remote"] {
+  display: none !important;
+}
+
+/* Hide Accounts icon at bottom of activity bar */
+.activitybar .actions-container.global-actions .action-item a[aria-label*="Accounts"],
+.activitybar .composite-bar-container ~ .global-activity .action-item:has([aria-label*="Account"]) {
+  display: none !important;
+}
+
+/* Hide Manage/Settings gear menu items we don't want */
+.activitybar .actions-container.global-actions .action-item a[aria-label*="Manage"] {
+  /* Keep settings gear but we'll hide menu items via other means */
+}
+
+/* ============================================
+   HIDE COPILOT / AI FEATURES
+   ============================================ */
+
+/* Hide any Copilot icons */
+.activitybar .action-item a[aria-label*="Copilot"],
+.activitybar .action-item a[aria-label*="Chat"],
+.activitybar .action-item a[aria-label*="AI"],
+[class*="copilot"],
+[class*="Copilot"],
+[id*="copilot"],
+[id*="github.copilot"] {
+  display: none !important;
+}
+
+/* Hide inline suggestions / ghost text from AI */
+.ghost-text-decoration,
+.suggest-widget .monaco-list-row[aria-label*="Copilot"] {
+  display: none !important;
+}
+
+/* Hide Copilot status bar items */
+.statusbar-item[id*="copilot"],
+.statusbar-item a[aria-label*="Copilot"] {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE SIGN-IN / ACCOUNTS UI
+   ============================================ */
+
+/* Hide "Sign in" prompts and banners */
+[class*="sign-in"],
+[class*="signin"],
+.notifications-toasts .notification-toast[aria-label*="sign in"],
+.notifications-toasts .notification-toast[aria-label*="Sign in"],
+.notification-list-item[aria-label*="Account"],
+.notification-list-item[aria-label*="sign in"] {
+  display: none !important;
+}
+
+/* Hide account banner at top */
+.workbench-account-banner,
+[class*="account-banner"] {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE EXTENSION-RELATED UI
+   ============================================ */
+
+/* Hide "Install Extension" prompts */
+.extension-editor .install,
+.extensions-list .extension-list-item .install,
+.notification-toast[aria-label*="extension"],
+.notification-toast[aria-label*="Extension"] {
+  display: none !important;
+}
+
+/* Hide extension recommendations */
+.extension-recommendations {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE AGENTS / REMOTE UI
+   ============================================ */
+
+/* Hide any "Agents" panel */
+.activitybar .action-item a[aria-label*="Agent"],
+[id*="workbench.view.agent"] {
+  display: none !important;
+}
+
+/* ============================================
+   STATUS BAR CLEANUP
+   ============================================ */
+
+/* Hide sync status */
+.statusbar-item[id*="sync"],
+.statusbar-item[id*="settingsSync"] {
+  display: none !important;
+}
+
+/* Hide remote indicator if not needed */
+.statusbar-item[id*="remote"],
+.statusbar-item.remote-indicator {
+  display: none !important;
+}
+
+/* ============================================
+   COMMAND PALETTE / MENU CLEANUP
+   ============================================ */
+
+/* Note: Command palette items can't easily be hidden via CSS
+   They're controlled via when clauses and product.json */
+
+/* Hide "Get Started" welcome */
+.workbench-welcome-page,
+.getting-started-page {
+  display: none !important;
+}
