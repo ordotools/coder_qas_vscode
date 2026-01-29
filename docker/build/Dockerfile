@@ -22,7 +22,8 @@ RUN mkdir -p /home/student/assignments /home/student/workspace /home/student/bin
 # Ensure code-server directories exist (files will be created by startup.sh)
 RUN mkdir -p /home/student/.local/share/code-server/Machine \
     /home/student/.local/share/code-server/User \
-    && chown -R student:student /home/student/.local
+    && chown -R student:student /home/student/.local \
+    && chmod -R 755 /home/student/.local/share/code-server
 
 # =========================================================================
 # SYSTEM-LEVEL CODE-SERVER LOCKDOWN

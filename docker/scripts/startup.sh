@@ -70,7 +70,12 @@ grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.rest
 # =========================================================================
 
 # Machine settings directory - highest priority, user cannot override
+# Ensure parent directories exist and are writable
 mkdir -p ~/.local/share/code-server/Machine
+chmod 755 ~/.local/share/code-server 2>/dev/null || true
+chmod 755 ~/.local/share/code-server/Machine 2>/dev/null || true
+# Try to fix ownership if we have permissions (may fail, that's ok)
+/usr/bin/sudo chown -R student:student ~/.local/share/code-server/Machine 2>/dev/null || true
 cat > ~/.local/share/code-server/Machine/settings.json <<'SETTINGS'
 {
   "workbench.startupEditor": "none",
@@ -142,6 +147,10 @@ chmod 444 ~/.local/share/code-server/Machine/settings.json
 # 6. VS CODE LOCKDOWN - PRODUCT.JSON (disables features at app level)
 # =========================================================================
 mkdir -p ~/.local/share/code-server
+# Ensure directory is writable
+chmod 755 ~/.local/share/code-server 2>/dev/null || true
+# Try to fix ownership if we have permissions (may fail, that's ok)
+/usr/bin/sudo chown -R student:student ~/.local/share/code-server 2>/dev/null || true
 cat > ~/.local/share/code-server/product.json <<'PRODUCT'
 {
   "extensionsGallery": {
@@ -165,6 +174,10 @@ chmod 444 ~/.local/share/code-server/product.json
 # 7. CSS INJECTION - HIDE UI ELEMENTS (nuclear option for stubborn UI)
 # =========================================================================
 mkdir -p ~/.local/share/code-server/User
+# Ensure directory is writable
+chmod 755 ~/.local/share/code-server/User 2>/dev/null || true
+# Try to fix ownership if we have permissions (may fail, that's ok)
+/usr/bin/sudo chown -R student:student ~/.local/share/code-server/User 2>/dev/null || true
 cat > ~/.local/share/code-server/User/custom.css <<'CSS'
 /* ============================================
    HIDE ACTIVITY BAR ITEMS WE DON'T WANT
