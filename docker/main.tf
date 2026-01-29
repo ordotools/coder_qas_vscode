@@ -122,22 +122,28 @@ resource "docker_volume" "home_volume" {
 }
 
 # Copy files into build directory for Docker build context
+# Note: Files are copied at apply time, not plan time, so we can't reference them in triggers
 resource "null_resource" "copy_files" {
-  # Use file() to verify files exist and trigger on content changes
+  # Trigger on dockerfile changes to ensure we re-copy files when needed
   triggers = {
-    bashrc_content        = file("${path.module}/files/.bashrc.restricted")
-    settings_json_content = file("${path.module}/files/settings.json")
-    product_json_content  = file("${path.module}/files/product.json")
-    custom_css_content    = file("${path.module}/files/custom.css")
+    dockerfile_hash = filemd5("${path.module}/build/Dockerfile")
   }
 
   provisioner "local-exec" {
     command = <<-EOT
       mkdir -p ${path.module}/build/files
-      cp ${path.module}/files/.bashrc.restricted ${path.module}/build/files/.bashrc.restricted
-      cp ${path.module}/files/settings.json ${path.module}/build/files/settings.json
-      cp ${path.module}/files/product.json ${path.module}/build/files/product.json
-      cp ${path.module}/files/custom.css ${path.module}/build/files/custom.css
+      if [ -f ${path.module}/files/.bashrc.restricted ]; then
+        cp ${path.module}/files/.bashrc.restricted ${path.module}/build/files/.bashrc.restricted
+      fi
+      if [ -f ${path.module}/files/settings.json ]; then
+        cp ${path.module}/files/settings.json ${path.module}/build/files/settings.json
+      fi
+      if [ -f ${path.module}/files/product.json ]; then
+        cp ${path.module}/files/product.json ${path.module}/build/files/product.json
+      fi
+      if [ -f ${path.module}/files/custom.css ]; then
+        cp ${path.module}/files/custom.css ${path.module}/build/files/custom.css
+      fi
     EOT
   }
 }
@@ -152,11 +158,9 @@ resource "docker_image" "student" {
   }
   triggers = {
     dockerfile_hash        = filemd5("${path.module}/build/Dockerfile")
-    bashrc_hash           = filemd5("${path.module}/files/.bashrc.restricted")
-    settings_json_hash    = filemd5("${path.module}/files/settings.json")
-    product_json_hash     = filemd5("${path.module}/files/product.json")
-    custom_css_hash       = filemd5("${path.module}/files/custom.css")
     lockdown_script_hash  = filemd5("${path.module}/build/lockdown-network.sh")
+    # Note: files/* are copied by null_resource, so we trigger on that instead
+    copy_files_id = null_resource.copy_files.id
   }
 }
 
