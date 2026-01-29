@@ -123,11 +123,12 @@ resource "docker_volume" "home_volume" {
 
 # Copy files into build directory for Docker build context
 resource "null_resource" "copy_files" {
+  # Use file() to verify files exist and trigger on content changes
   triggers = {
-    bashrc_hash          = filemd5("${path.module}/files/.bashrc.restricted")
-    settings_json_hash   = filemd5("${path.module}/files/settings.json")
-    product_json_hash    = filemd5("${path.module}/files/product.json")
-    custom_css_hash      = filemd5("${path.module}/files/custom.css")
+    bashrc_content        = file("${path.module}/files/.bashrc.restricted")
+    settings_json_content = file("${path.module}/files/settings.json")
+    product_json_content  = file("${path.module}/files/product.json")
+    custom_css_content    = file("${path.module}/files/custom.css")
   }
 
   provisioner "local-exec" {
