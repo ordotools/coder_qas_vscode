@@ -1,0 +1,15 @@
+{
+  "extensionsGallery": {
+    "serviceUrl": "",
+    "itemUrl": "",
+    "controlUrl": "",
+    "recommendationsUrl": ""
+  },
+  "linkProtectionTrustedDomains": [],
+  "enableTelemetry": false,
+  "aiConfig": {
+    "ariaKey": ""
+  },
+  "extensionEnabledApiProposals": {},
+  "configurationSync.store": {}
+}

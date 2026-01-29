@@ -121,36 +121,9 @@ resource "docker_volume" "home_volume" {
   }
 }
 
-# Copy files into build directory for Docker build context
-# Note: Files are copied at apply time, not plan time, so we can't reference them in triggers
-resource "null_resource" "copy_files" {
-  # Trigger on dockerfile changes to ensure we re-copy files when needed
-  triggers = {
-    dockerfile_hash = filemd5("${path.module}/build/Dockerfile")
-  }
-
-  provisioner "local-exec" {
-    command = <<-EOT
-      mkdir -p ${path.module}/build/files
-      if [ -f ${path.module}/files/.bashrc.restricted ]; then
-        cp ${path.module}/files/.bashrc.restricted ${path.module}/build/files/.bashrc.restricted
-      fi
-      if [ -f ${path.module}/files/settings.json ]; then
-        cp ${path.module}/files/settings.json ${path.module}/build/files/settings.json
-      fi
-      if [ -f ${path.module}/files/product.json ]; then
-        cp ${path.module}/files/product.json ${path.module}/build/files/product.json
-      fi
-      if [ -f ${path.module}/files/custom.css ]; then
-        cp ${path.module}/files/custom.css ${path.module}/build/files/custom.css
-      fi
-    EOT
-  }
-}
-
 # Build custom image with "student" user
+# Files are now in build/files/ directory, so they're always available in the build context
 resource "docker_image" "student" {
-  depends_on = [null_resource.copy_files]
   name = "coder-student-${data.coder_workspace.me.id}"
   build {
     context    = "${path.module}/build"
@@ -159,8 +132,7 @@ resource "docker_image" "student" {
   triggers = {
     dockerfile_hash        = filemd5("${path.module}/build/Dockerfile")
     lockdown_script_hash  = filemd5("${path.module}/build/lockdown-network.sh")
-    # Note: files/* are copied by null_resource, so we trigger on that instead
-    copy_files_id = null_resource.copy_files.id
+    # Note: Files in build/files/ are included in build context and will trigger rebuild via Docker's cache
   }
 }
 
