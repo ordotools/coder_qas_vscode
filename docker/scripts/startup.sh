@@ -39,6 +39,29 @@ fi
 find ~/assignments -name "README.md" -exec chmod 444 {} \; 2>/dev/null || true
 find ~/assignments -name "_*" -exec chmod 444 {} \; 2>/dev/null || true
 
+# =========================================================================
+# 4. DEPLOY RESTRICTED BASH CONFIGURATION
+# =========================================================================
+cat > ~/.bashrc.restricted <<'BASHRC'
+# Restricted PATH - only whitelisted commands
+export PATH="$HOME/bin"
+
+# Nice prompt
+export PS1='\[\033[01;32m\]student\[\033[00m\]:\[\033[01;34m\]\w\[\033[00m\]\$ '
+
+# Welcome
+echo ""
+echo "📚 Assignments: ~/assignments"
+echo "📁 Your work:   ~/workspace"
+echo ""
+
+# Aliases
+alias ll='ls -la'
+alias py='python3'
+
+cd ~/assignments 2>/dev/null || true
+BASHRC
+
 # Source it from .bashrc if not already
 grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.restricted" >> ~/.bashrc
 
@@ -47,26 +70,248 @@ grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.rest
 # =========================================================================
 
 # Machine settings directory - highest priority, user cannot override
-# Files are deployed via Dockerfile, ensure permissions are correct
 mkdir -p ~/.local/share/code-server/Machine
-if [ -f ~/.local/share/code-server/Machine/settings.json ]; then
-	chmod 444 ~/.local/share/code-server/Machine/settings.json
-fi
+cat > ~/.local/share/code-server/Machine/settings.json <<'SETTINGS'
+{
+  "workbench.startupEditor": "none",
+  "workbench.tips.enabled": false,
+  "workbench.welcomePage.walkthroughs.openOnInstall": false,
+  "workbench.enableExperiments": false,
+  "workbench.settings.enableNaturalLanguageSearch": false,
+  "workbench.activityBar.visible": true,
+  "workbench.sideBar.location": "left",
+  
+  "extensions.autoCheckUpdates": false,
+  "extensions.autoUpdate": false,
+  "extensions.ignoreRecommendations": true,
+  "extensions.showRecommendationsOnlyOnDemand": true,
+  
+  "update.mode": "none",
+  "update.showReleaseNotes": false,
+  
+  "telemetry.telemetryLevel": "off",
+  
+  "security.workspace.trust.enabled": false,
+  
+  "chat.commandCenter.enabled": false,
+  "chat.editor.enabled": false,
+  "chat.enabled": false,
+  "inlineChat.enabled": false,
+  "github.copilot.enable": { "*": false },
+  "github.copilot.editor.enableAutoCompletions": false,
+  "github.copilot.chat.enabled": false,
+  "github.copilot-chat.enabled": false,
+  "github.copilot.advanced": {},
+  
+  "debug.console.wordWrap": false,
+  "debug.toolBarLocation": "hidden",
+  "debug.showInStatusBar": "never",
+  
+  "testing.openTesting": "neverOpen",
+  
+  "terminal.integrated.defaultProfile.linux": "bash",
+  "terminal.integrated.profiles.linux": {
+    "bash": {
+      "path": "/bin/bash",
+      "args": ["--rcfile", "/home/student/.bashrc.restricted"]
+    }
+  },
+  
+  "editor.minimap.enabled": false,
+  "editor.renderWhitespace": "selection",
+  "editor.inlineSuggest.enabled": false,
+  "editor.suggest.showAI": false,
+  "editor.codeActionsOnSave": {},
+  
+  "files.autoSave": "afterDelay",
+  "files.autoSaveDelay": 1000,
+  
+  "python.analysis.autoImportCompletions": true,
+  "python.terminal.activateEnvironment": false,
+  
+  "remote.autoForwardPorts": false,
+  "remote.forwardOnOpen": false,
+  
+  "accounts.experimental.showEntitlements": false,
+  "settingsSync.enabled": false
+}
+SETTINGS
+chmod 444 ~/.local/share/code-server/Machine/settings.json
 
 # =========================================================================
 # 6. VS CODE LOCKDOWN - PRODUCT.JSON (disables features at app level)
 # =========================================================================
-# File is deployed via Dockerfile, ensure permissions are correct
 mkdir -p ~/.local/share/code-server
-if [ -f ~/.local/share/code-server/product.json ]; then
-	chmod 444 ~/.local/share/code-server/product.json
-fi
+cat > ~/.local/share/code-server/product.json <<'PRODUCT'
+{
+  "extensionsGallery": {
+    "serviceUrl": "",
+    "itemUrl": "",
+    "controlUrl": "",
+    "recommendationsUrl": ""
+  },
+  "linkProtectionTrustedDomains": [],
+  "enableTelemetry": false,
+  "aiConfig": {
+    "ariaKey": ""
+  },
+  "extensionEnabledApiProposals": {},
+  "configurationSync.store": {}
+}
+PRODUCT
+chmod 444 ~/.local/share/code-server/product.json
 
 # =========================================================================
 # 7. CSS INJECTION - HIDE UI ELEMENTS (nuclear option for stubborn UI)
 # =========================================================================
-# custom.css is deployed via Dockerfile, just ensure directory exists
 mkdir -p ~/.local/share/code-server/User
+cat > ~/.local/share/code-server/User/custom.css <<'CSS'
+/* ============================================
+   HIDE ACTIVITY BAR ITEMS WE DON'T WANT
+   Keep: Explorer, Search, Source Control
+   Hide: Run/Debug, Extensions, Accounts, etc.
+   ============================================ */
+
+/* Hide Extensions icon in activity bar */
+.activitybar .action-item a[aria-label*="Extensions"],
+.activitybar .action-item a[href*="extensions"],
+.activitybar [id*="workbench.view.extensions"] {
+  display: none !important;
+}
+
+/* Hide Run and Debug icon */
+.activitybar .action-item a[aria-label*="Run and Debug"],
+.activitybar .action-item a[aria-label*="Debug"],
+.activitybar [id*="workbench.view.debug"] {
+  display: none !important;
+}
+
+/* Hide Testing icon */
+.activitybar .action-item a[aria-label*="Testing"],
+.activitybar [id*="workbench.view.testing"] {
+  display: none !important;
+}
+
+/* Hide Remote Explorer */
+.activitybar .action-item a[aria-label*="Remote Explorer"],
+.activitybar [id*="workbench.view.remote"] {
+  display: none !important;
+}
+
+/* Hide Accounts icon at bottom of activity bar */
+.activitybar .actions-container.global-actions .action-item a[aria-label*="Accounts"],
+.activitybar .composite-bar-container ~ .global-activity .action-item:has([aria-label*="Account"]) {
+  display: none !important;
+}
+
+/* Hide Manage/Settings gear menu items we don't want */
+.activitybar .actions-container.global-actions .action-item a[aria-label*="Manage"] {
+  /* Keep settings gear but we'll hide menu items via other means */
+}
+
+/* ============================================
+   HIDE COPILOT / AI FEATURES
+   ============================================ */
+
+/* Hide any Copilot icons */
+.activitybar .action-item a[aria-label*="Copilot"],
+.activitybar .action-item a[aria-label*="Chat"],
+.activitybar .action-item a[aria-label*="AI"],
+[class*="copilot"],
+[class*="Copilot"],
+[id*="copilot"],
+[id*="github.copilot"] {
+  display: none !important;
+}
+
+/* Hide inline suggestions / ghost text from AI */
+.ghost-text-decoration,
+.suggest-widget .monaco-list-row[aria-label*="Copilot"] {
+  display: none !important;
+}
+
+/* Hide Copilot status bar items */
+.statusbar-item[id*="copilot"],
+.statusbar-item a[aria-label*="Copilot"] {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE SIGN-IN / ACCOUNTS UI
+   ============================================ */
+
+/* Hide "Sign in" prompts and banners */
+[class*="sign-in"],
+[class*="signin"],
+.notifications-toasts .notification-toast[aria-label*="sign in"],
+.notifications-toasts .notification-toast[aria-label*="Sign in"],
+.notification-list-item[aria-label*="Account"],
+.notification-list-item[aria-label*="sign in"] {
+  display: none !important;
+}
+
+/* Hide account banner at top */
+.workbench-account-banner,
+[class*="account-banner"] {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE EXTENSION-RELATED UI
+   ============================================ */
+
+/* Hide "Install Extension" prompts */
+.extension-editor .install,
+.extensions-list .extension-list-item .install,
+.notification-toast[aria-label*="extension"],
+.notification-toast[aria-label*="Extension"] {
+  display: none !important;
+}
+
+/* Hide extension recommendations */
+.extension-recommendations {
+  display: none !important;
+}
+
+/* ============================================
+   HIDE AGENTS / REMOTE UI
+   ============================================ */
+
+/* Hide any "Agents" panel */
+.activitybar .action-item a[aria-label*="Agent"],
+[id*="workbench.view.agent"] {
+  display: none !important;
+}
+
+/* ============================================
+   STATUS BAR CLEANUP
+   ============================================ */
+
+/* Hide sync status */
+.statusbar-item[id*="sync"],
+.statusbar-item[id*="settingsSync"] {
+  display: none !important;
+}
+
+/* Hide remote indicator if not needed */
+.statusbar-item[id*="remote"],
+.statusbar-item.remote-indicator {
+  display: none !important;
+}
+
+/* ============================================
+   COMMAND PALETTE / MENU CLEANUP
+   ============================================ */
+
+/* Note: Command palette items can't easily be hidden via CSS
+   They're controlled via when clauses and product.json */
+
+/* Hide "Get Started" welcome */
+.workbench-welcome-page,
+.getting-started-page {
+  display: none !important;
+}
+CSS
 
 # User settings to load custom CSS
 cat > ~/.local/share/code-server/User/settings.json <<'USERSETTINGS'

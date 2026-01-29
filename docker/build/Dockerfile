@@ -19,17 +19,9 @@ RUN userdel -r coder 2>/dev/null || true \
 RUN mkdir -p /home/student/assignments /home/student/workspace /home/student/bin \
     && chown -R student:student /home/student
 
-# Copy configuration files (files are copied into build/ by Terraform)
-COPY --chown=student:student files/.bashrc.restricted /home/student/.bashrc.restricted
-COPY --chown=student:student files/settings.json /home/student/.local/share/code-server/Machine/settings.json
-COPY --chown=student:student files/product.json /home/student/.local/share/code-server/product.json
-COPY --chown=student:student files/custom.css /home/student/.local/share/code-server/User/custom.css
-
-# Ensure directories exist and set permissions
+# Ensure code-server directories exist (files will be created by startup.sh)
 RUN mkdir -p /home/student/.local/share/code-server/Machine \
     /home/student/.local/share/code-server/User \
-    && chmod 444 /home/student/.local/share/code-server/Machine/settings.json \
-    /home/student/.local/share/code-server/product.json \
     && chown -R student:student /home/student/.local
 
 # =========================================================================
