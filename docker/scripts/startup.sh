@@ -157,8 +157,6 @@ grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.rest
   "settingsSync.enabled": false
 }
 SETTINGS
-/usr/bin/sudo chown student:student /home/student/.local/share/code-server/Machine/settings.json
-/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/Machine/settings.json
 
 # =========================================================================
 # 6. VS CODE LOCKDOWN - PRODUCT.JSON (disables features at app level)
@@ -183,8 +181,6 @@ SETTINGS
   "configurationSync.store": {}
 }
 PRODUCT
-/usr/bin/sudo chown student:student /home/student/.local/share/code-server/product.json
-/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/product.json
 
 # =========================================================================
 # 7. CSS INJECTION - HIDE UI ELEMENTS (nuclear option for stubborn UI)
@@ -339,8 +335,6 @@ PRODUCT
   display: none !important;
 }
 CSS
-/usr/bin/sudo chown student:student /home/student/.local/share/code-server/User/custom.css
-/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/User/custom.css
 
 # User settings to load custom CSS
 /usr/bin/sudo rm -f /home/student/.local/share/code-server/User/settings.json
@@ -352,6 +346,23 @@ CSS
 	"vscode_custom_css.policy": true
 }
 USERSETTINGS
-/usr/bin/sudo chown student:student /home/student/.local/share/code-server/User/settings.json
+
+# =========================================================================
+# 8. SET PERMISSIONS - DO THIS LAST AFTER ALL FILES ARE WRITTEN
+# =========================================================================
+# Set ownership for all VS Code files
+/usr/bin/sudo chown -R student:student /home/student/.local/share/code-server
+
+# Machine settings: read-only (cannot be overridden by user)
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/Machine/settings.json
+
+# Product.json: read-only (app-level lockdown)
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/product.json
+
+# Custom CSS: read-only (prevent tampering)
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/User/custom.css
+
+# User settings: writable (VS Code may need to write to this)
+/usr/bin/sudo chmod 644 /home/student/.local/share/code-server/User/settings.json
 
 echo "✓ Environment ready"
