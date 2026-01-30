@@ -71,11 +71,10 @@ grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.rest
 
 # Machine settings directory - highest priority, user cannot override
 # Ensure parent directories exist and are writable
+/usr/bin/sudo mkdir -p /home/student/.local/share/code-server/Machine /home/student/.local/share/code-server/User 2>/dev/null || true
+/usr/bin/sudo chown -R student:student /home/student/.local 2>/dev/null || true
 mkdir -p ~/.local/share/code-server/Machine
-chmod 755 ~/.local/share/code-server 2>/dev/null || true
-chmod 755 ~/.local/share/code-server/Machine 2>/dev/null || true
-# Try to fix ownership if we have permissions (may fail, that's ok)
-/usr/bin/sudo chown -R student:student ~/.local/share/code-server/Machine 2>/dev/null || true
+chmod 755 ~/.local ~/.local/share ~/.local/share/code-server ~/.local/share/code-server/Machine 2>/dev/null || true
 cat > ~/.local/share/code-server/Machine/settings.json <<'SETTINGS'
 {
   "workbench.startupEditor": "none",
