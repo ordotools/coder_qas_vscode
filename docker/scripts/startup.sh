@@ -353,8 +353,8 @@ USERSETTINGS
 # Set ownership for all VS Code files
 /usr/bin/sudo chown -R student:student /home/student/.local/share/code-server
 
-# Machine settings: read-only (cannot be overridden by user)
-/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/Machine/settings.json
+# Machine settings: writable (allows remote settings changes)
+/usr/bin/sudo chmod 644 /home/student/.local/share/code-server/Machine/settings.json
 
 # Product.json: read-only (app-level lockdown)
 /usr/bin/sudo chmod 444 /home/student/.local/share/code-server/product.json
