@@ -70,12 +70,10 @@ grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.rest
 # =========================================================================
 
 # Machine settings directory - highest priority, user cannot override
-# Ensure parent directories exist and are writable
-/usr/bin/sudo mkdir -p /home/student/.local/share/code-server/Machine /home/student/.local/share/code-server/User 2>/dev/null || true
-/usr/bin/sudo chown -R student:student /home/student/.local 2>/dev/null || true
-mkdir -p ~/.local/share/code-server/Machine
-chmod 755 ~/.local ~/.local/share ~/.local/share/code-server ~/.local/share/code-server/Machine 2>/dev/null || true
-cat > ~/.local/share/code-server/Machine/settings.json <<'SETTINGS'
+# Use sudo to ensure we can write even if files are root-owned
+/usr/bin/sudo mkdir -p /home/student/.local/share/code-server/Machine
+/usr/bin/sudo rm -f /home/student/.local/share/code-server/Machine/settings.json
+/usr/bin/sudo tee /home/student/.local/share/code-server/Machine/settings.json > /dev/null <<'SETTINGS'
 {
   "workbench.startupEditor": "none",
   "workbench.tips.enabled": false,
@@ -140,17 +138,16 @@ cat > ~/.local/share/code-server/Machine/settings.json <<'SETTINGS'
   "settingsSync.enabled": false
 }
 SETTINGS
-chmod 444 ~/.local/share/code-server/Machine/settings.json
+/usr/bin/sudo chown student:student /home/student/.local/share/code-server/Machine/settings.json
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/Machine/settings.json
 
 # =========================================================================
 # 6. VS CODE LOCKDOWN - PRODUCT.JSON (disables features at app level)
 # =========================================================================
-mkdir -p ~/.local/share/code-server
-# Ensure directory is writable
-chmod 755 ~/.local/share/code-server 2>/dev/null || true
-# Try to fix ownership if we have permissions (may fail, that's ok)
-/usr/bin/sudo chown -R student:student ~/.local/share/code-server 2>/dev/null || true
-cat > ~/.local/share/code-server/product.json <<'PRODUCT'
+# Use sudo to ensure we can write even if files are root-owned
+/usr/bin/sudo mkdir -p /home/student/.local/share/code-server
+/usr/bin/sudo rm -f /home/student/.local/share/code-server/product.json
+/usr/bin/sudo tee /home/student/.local/share/code-server/product.json > /dev/null <<'PRODUCT'
 {
   "extensionsGallery": {
     "serviceUrl": "",
@@ -167,17 +164,16 @@ cat > ~/.local/share/code-server/product.json <<'PRODUCT'
   "configurationSync.store": {}
 }
 PRODUCT
-chmod 444 ~/.local/share/code-server/product.json
+/usr/bin/sudo chown student:student /home/student/.local/share/code-server/product.json
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/product.json
 
 # =========================================================================
 # 7. CSS INJECTION - HIDE UI ELEMENTS (nuclear option for stubborn UI)
 # =========================================================================
-mkdir -p ~/.local/share/code-server/User
-# Ensure directory is writable
-chmod 755 ~/.local/share/code-server/User 2>/dev/null || true
-# Try to fix ownership if we have permissions (may fail, that's ok)
-/usr/bin/sudo chown -R student:student ~/.local/share/code-server/User 2>/dev/null || true
-cat > ~/.local/share/code-server/User/custom.css <<'CSS'
+# Use sudo to ensure we can write even if files are root-owned
+/usr/bin/sudo mkdir -p /home/student/.local/share/code-server/User
+/usr/bin/sudo rm -f /home/student/.local/share/code-server/User/custom.css
+/usr/bin/sudo tee /home/student/.local/share/code-server/User/custom.css > /dev/null <<'CSS'
 /* ============================================
    HIDE ACTIVITY BAR ITEMS WE DON'T WANT
    Keep: Explorer, Search, Source Control
@@ -324,9 +320,12 @@ cat > ~/.local/share/code-server/User/custom.css <<'CSS'
   display: none !important;
 }
 CSS
+/usr/bin/sudo chown student:student /home/student/.local/share/code-server/User/custom.css
+/usr/bin/sudo chmod 444 /home/student/.local/share/code-server/User/custom.css
 
 # User settings to load custom CSS
-cat > ~/.local/share/code-server/User/settings.json <<'USERSETTINGS'
+/usr/bin/sudo rm -f /home/student/.local/share/code-server/User/settings.json
+/usr/bin/sudo tee /home/student/.local/share/code-server/User/settings.json > /dev/null <<'USERSETTINGS'
 {
 	"vscode_custom_css.imports": [
 	"file:///home/student/.local/share/code-server/User/custom.css"
@@ -334,5 +333,6 @@ cat > ~/.local/share/code-server/User/settings.json <<'USERSETTINGS'
 	"vscode_custom_css.policy": true
 }
 USERSETTINGS
+/usr/bin/sudo chown student:student /home/student/.local/share/code-server/User/settings.json
 
 echo "✓ Environment ready"
