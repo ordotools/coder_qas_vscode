@@ -13,6 +13,17 @@ code-server --install-extension ms-python.python 2>/dev/null || true
 # Install Custom CSS extension for UI hiding
 code-server --install-extension be5invis.vscode-custom-css 2>/dev/null || true
 
+# Ensure globalStorage directory exists and seed state.vscdb before code-server starts
+mkdir -p ~/.local/share/code-server/User/globalStorage
+if [ -f ~/.seed/state.vscdb ]; then
+	echo "Seeding state.vscdb from ~/.seed/state.vscdb"
+	cp -f ~/.seed/state.vscdb ~/.local/share/code-server/User/globalStorage/state.vscdb
+	chmod 644 ~/.local/share/code-server/User/globalStorage/state.vscdb
+	ls -lh ~/.local/share/code-server/User/globalStorage/state.vscdb || echo "WARNING: state.vscdb not found after copy"
+else
+	echo "WARNING: ~/.seed/state.vscdb not found, skipping seed"
+fi
+
 # Start code-server with maximum lockdown flags
 nohup code-server \
 	--auth none \
@@ -26,4 +37,15 @@ nohup code-server \
 
 # Wait for it to be ready
 sleep 3
+
+# Re-seed state.vscdb after code-server initializes (in case it recreates the directory)
+if [ -f ~/.seed/state.vscdb ]; then
+	sleep 2
+	mkdir -p ~/.local/share/code-server/User/globalStorage
+	cp -f ~/.seed/state.vscdb ~/.local/share/code-server/User/globalStorage/state.vscdb
+	chmod 644 ~/.local/share/code-server/User/globalStorage/state.vscdb
+	echo "Re-seeded state.vscdb after code-server initialization"
+	ls -lh ~/.local/share/code-server/User/globalStorage/state.vscdb || echo "WARNING: state.vscdb not found after re-seed"
+fi
+
 echo "code-server started, check /tmp/code-server.log for details"
