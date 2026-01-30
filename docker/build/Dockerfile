@@ -58,11 +58,13 @@ COPY lockdown-network.sh /usr/local/bin/lockdown-network.sh
 RUN chmod +x /usr/local/bin/lockdown-network.sh
 
 # Copy state.vscdb seed file for code-server global storage
-RUN mkdir -p /home/student/.seed
-COPY files/state.vscdb /home/student/.seed/state.vscdb
-RUN chown student:student /home/student/.seed/state.vscdb && \
-    ls -lh /home/student/.seed/state.vscdb && \
-    test -f /home/student/.seed/state.vscdb || (echo "ERROR: state.vscdb not found after COPY" && exit 1)
+# Place in /opt/seed to avoid being overwritten by /home/student volume mount
+RUN mkdir -p /opt/seed
+COPY files/state.vscdb /opt/seed/state.vscdb
+RUN chown student:student /opt/seed/state.vscdb && \
+    chmod 644 /opt/seed/state.vscdb && \
+    ls -lh /opt/seed/state.vscdb && \
+    test -f /opt/seed/state.vscdb || (echo "ERROR: state.vscdb not found after COPY" && exit 1)
 
 # Switch to student user
 USER student
