@@ -12,3 +12,4 @@ These files are:
 - `settings.json` - VS Code machine settings (lockdown)
 - `product.json` - VS Code product configuration (disables marketplace)
 - `custom.css` - CSS to hide UI elements
+- `state.vscdb` - VS Code global storage state database (seeded on startup)

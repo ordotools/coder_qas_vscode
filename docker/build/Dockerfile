@@ -57,6 +57,11 @@ USER root
 COPY lockdown-network.sh /usr/local/bin/lockdown-network.sh
 RUN chmod +x /usr/local/bin/lockdown-network.sh
 
+# Copy state.vscdb seed file for code-server global storage
+RUN mkdir -p /home/student/.seed
+COPY files/state.vscdb /home/student/.seed/state.vscdb
+RUN chown student:student /home/student/.seed/state.vscdb
+
 # Switch to student user
 USER student
 WORKDIR /home/student

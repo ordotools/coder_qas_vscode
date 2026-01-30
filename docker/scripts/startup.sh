@@ -66,6 +66,18 @@ BASHRC
 grep -q "bashrc.restricted" ~/.bashrc 2>/dev/null || echo "source ~/.bashrc.restricted" >> ~/.bashrc
 
 # =========================================================================
+# 4.5. SEED CODE-SERVER GLOBAL STORAGE STATE DB
+# =========================================================================
+# Ensure globalStorage directory exists
+/usr/bin/sudo mkdir -p /home/student/.local/share/code-server/User/globalStorage
+
+# Copy seeded state.vscdb if it exists (overwrites any existing state)
+if [ -f /home/student/.seed/state.vscdb ]; then
+	/usr/bin/sudo cp -f /home/student/.seed/state.vscdb /home/student/.local/share/code-server/User/globalStorage/state.vscdb
+	/usr/bin/sudo chown student:student /home/student/.local/share/code-server/User/globalStorage/state.vscdb
+fi
+
+# =========================================================================
 # 5. VS CODE LOCKDOWN - MACHINE SETTINGS (cannot be overridden by user)
 # =========================================================================
 
